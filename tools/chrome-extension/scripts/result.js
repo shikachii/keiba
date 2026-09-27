@@ -66,7 +66,8 @@
 
     // 人気・オッズ
     const popularity = tr.querySelector('.OddsPeople')?.textContent.trim() ?? '';
-    const odds       = tr.querySelector('.Odds_Ninki')?.textContent.trim() ?? '';
+    // Odds_Ninki クラスは上位人気の馬にしか付かないため、単勝オッズ列(td.Odds.Txt_R)から読む
+    const odds       = tr.querySelector('td.Odds.Txt_R span')?.textContent.trim() ?? '';
 
     // 後3F
     const last3f = tr.querySelector('td.Time:not(:has(.RaceTime))')?.textContent.trim() ?? '';
