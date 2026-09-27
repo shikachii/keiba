@@ -128,3 +128,7 @@
 - `races/<date>/<venue><N>R_<raceName>/analysis.md`：予想内容
 - `races/<date>/<venue><N>R_<raceName>/review.md`：振り返り内容
 - `races/rules_log.md`：ルール適用ログ。同一ルールIDで ❌ が3回以上蓄積した場合、そのルールの見直しを検討する
+
+## ルールの追加・見直しはバックテストで裏付ける
+数レース分の❌✅は偶然の範囲に収まることが多く、事例だけでルールを足したり例外を重ねたりすると過学習になる。
+ルールを新設・修正する前に、数値で表せる条件は `tools/backtest/conditions.mjs` に追加して `node tools/backtest/run.mjs` を実行し、過去レースでの人気補正後の回収率（edge）を確認する。その結果（判定・頭数・複edge）を提案に添える。判定が「逆効果」の条件はルール化しない。
