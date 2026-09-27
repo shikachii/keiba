@@ -842,3 +842,83 @@ tbody tr:nth-child(even) {
   margin-top: 4px;
   flex-wrap: wrap;
 }
+
+/* 成績分析ページ */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.kpi-tile {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--bg);
+}
+
+.kpi-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.kpi-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.kpi-sub {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.perf-warning {
+  font-size: 0.85rem;
+  border-left: 3px solid #fab219;
+  padding: 6px 10px;
+  background: var(--row-alt);
+}
+
+.perf-details {
+  margin: 8px 0;
+  font-size: 0.9rem;
+}
+
+.perf-details summary {
+  cursor: pointer;
+}
+
+.perf-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.perf-table .muted,
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.75rem;
+}
+
+.cond-label {
+  min-width: 14em;
+  white-space: normal;
+}
+
+.race-ref-list {
+  margin: 4px 0;
+  padding-left: 1.2em;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .cond-label {
+    min-width: 9em;
+  }
+}

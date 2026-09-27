@@ -82,6 +82,9 @@ export function RaceListPage() {
           <Link to="/summary" className="header-link">
             収支サマリー
           </Link>
+          <Link to="/performance" className="header-link">
+            成績分析
+          </Link>
           <Link to="/rules-log" className="header-link">
             ルール適用ログ
           </Link>

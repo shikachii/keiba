@@ -255,3 +255,87 @@ export interface CourseStatItem {
   profitYen: number;
   knownProfitCount: number;
 }
+
+export interface HorseRateStat {
+  n: number;
+  wins: number;
+  places: number;
+  winRate: number | null;
+  placeRate: number | null;
+  placeRateCi: [number, number] | null;
+  winRoi: number | null;
+  placeRoi: number | null;
+  avgPopularity: number | null;
+}
+
+export interface RaceRef {
+  date: string;
+  dir: string;
+  label: string;
+}
+
+export interface BettingStats {
+  analyzedRaceCount: number;
+  betRaceCount: number;
+  skippedRaceCount: number;
+  missingBets: RaceRef[];
+  stakeYen: number;
+  payoutYen: number;
+  roi: number | null;
+  hitRaceCount: number;
+  hitRate: number | null;
+  hitRateCi: [number, number] | null;
+  roiExcludingMax: number | null;
+  maxPayout: (RaceRef & { payoutYen: number }) | null;
+}
+
+export interface BacktestPopularityRow {
+  popularity: number;
+  n: number;
+  winRate: number;
+  placeRate: number;
+  winRoi: number;
+  placeRoi: number;
+}
+
+export type BacktestVerdict = '支持' | '逆効果' | '差なし' | 'サンプル不足';
+
+export interface BacktestConditionResult {
+  id: string;
+  label: string;
+  rules: string[];
+  expect: 'buy' | 'fade';
+  n: number;
+  avgPopularity?: number;
+  winRate?: number;
+  placeRate?: number;
+  expPlaceRate?: number;
+  winRoi?: number;
+  winRoiCi?: [number, number];
+  expWinRoi?: number;
+  placeRoi?: number;
+  placeRoiCi?: [number, number];
+  expPlaceRoi?: number;
+  winEdge?: number;
+  placeEdge?: number;
+  verdict?: BacktestVerdict;
+}
+
+export interface BacktestReport {
+  generatedAt: string;
+  period: { from: string | null; to: string | null };
+  raceCount: number;
+  horseCount: number;
+  minSample: number;
+  popularityBaseline: BacktestPopularityRow[];
+  conditions: BacktestConditionResult[];
+}
+
+export interface PerformanceStats {
+  betting: BettingStats;
+  byMark: (HorseRateStat & { mark: string })[];
+  byPopBand: (HorseRateStat & { band: string; fadedInTop3: number })[];
+  byRule: (HorseRateStat & { ruleId: string })[];
+  lateEdits: RaceRef[];
+  backtest: BacktestReport | null;
+}

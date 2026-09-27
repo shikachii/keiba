@@ -8,6 +8,7 @@ import {
   listRaces,
   listRaceSummaries,
 } from './raceRepository.ts';
+import { getPerformanceStats } from './performanceStats.ts';
 
 function sendJson(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
@@ -46,6 +47,11 @@ export function apiMiddleware(req: IncomingMessage, res: ServerResponse, next: (
 
   if (pathname === '/api/odds-scatter.json') {
     sendJson(res, 200, getOddsScatterData());
+    return;
+  }
+
+  if (pathname === '/api/performance.json') {
+    sendJson(res, 200, getPerformanceStats());
     return;
   }
 

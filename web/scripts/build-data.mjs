@@ -14,6 +14,7 @@ import {
   getCourseStats,
   listRaceSummaries,
 } from '../server/raceRepository.ts';
+import { getPerformanceStats } from '../server/performanceStats.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.resolve(__dirname, '..', 'public', 'api');
@@ -48,6 +49,9 @@ writeJson(path.join(OUT_DIR, 'odds-scatter.json'), oddsScatter);
 const courseStats = getCourseStats();
 writeJson(path.join(OUT_DIR, 'course-stats.json'), courseStats);
 
+const performance = getPerformanceStats();
+writeJson(path.join(OUT_DIR, 'performance.json'), performance);
+
 console.log(`races.json: ${races.length}件`);
 console.log(`race detail: ${races.length}ファイル`);
 console.log(`rules-log.json: ${rulesLogContent ? rulesLogContent.length : 0}文字`);
@@ -55,3 +59,4 @@ console.log(`summary.json: ${summaries.length}件`);
 console.log(`rule-stats.json: ${ruleStats.length}件`);
 console.log(`odds-scatter.json: ${oddsScatter.length}件`);
 console.log(`course-stats.json: ${courseStats.length}件`);
+console.log(`performance.json: 買い目記録${performance.betting.betRaceCount}件 / バックテスト${performance.backtest ? 'あり' : 'なし'}`);

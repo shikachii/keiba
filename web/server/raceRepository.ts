@@ -111,12 +111,12 @@ export interface RaceDetail {
   weightRefreshedAt: string | null;
 }
 
-function readJsonIfExists(filePath: string): unknown | null {
+export function readJsonIfExists(filePath: string): unknown | null {
   if (!fs.existsSync(filePath)) return null;
   return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
 }
 
-function readTextIfExists(filePath: string): string | null {
+export function readTextIfExists(filePath: string): string | null {
   if (!fs.existsSync(filePath)) return null;
   return fs.readFileSync(filePath, 'utf-8');
 }
@@ -126,7 +126,7 @@ const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 // analysis.md/review.mdの冒頭YAML frontmatterを抽出してパースする。
 // frontmatterがない（旧フォーマットの）レースはnullを返し、呼び出し側は正規表現ベースの
 // 既存フォールバック（extractBetSummary等）で引き続き処理する。
-function parseFrontmatter(text: string): Record<string, any> | null {
+export function parseFrontmatter(text: string): Record<string, any> | null {
   const m = text.match(FRONTMATTER_RE);
   if (!m) return null;
   try {
@@ -144,7 +144,7 @@ function stripFrontmatter(text: string): string {
   return text.replace(FRONTMATTER_RE, '').replace(/^\n+/, '');
 }
 
-function parseAnalysisMeta(analysisMd: string | null): AnalysisMeta | null {
+export function parseAnalysisMeta(analysisMd: string | null): AnalysisMeta | null {
   if (!analysisMd) return null;
   const d = parseFrontmatter(analysisMd);
   if (!d || d.schema !== 'analysis/v1') return null;
