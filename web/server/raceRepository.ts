@@ -243,7 +243,17 @@ function getWeightRefreshedAt(raceDirPath: string): string | null {
   return `${hh}:${mm}`;
 }
 
-function extractRaceInfo(shutuba: unknown): {
+// 取得済みの出馬表には中身が空の行が混ざっていることがあるため、読み込み時に除く
+function readShutuba(filePath: string): unknown {
+  const shutuba = readJsonIfExists(filePath) as any;
+  if (!Array.isArray(shutuba?.['出走馬'])) return shutuba;
+  return { ...shutuba, 出走馬: shutuba['出走馬'].filter((h: any) => h?.['馬名']) };
+}
+
+function extractRaceInfo(
+  shutuba: unknown,
+  result: unknown,
+): {
   startTime: string | null;
   course: string | null;
   weather: string | null;
@@ -252,11 +262,14 @@ function extractRaceInfo(shutuba: unknown): {
 } {
   const info = (shutuba as any)?.['レース情報'] ?? {};
   const horses = (shutuba as any)?.['出走馬'] ?? [];
+  const resultInfo = (result as any)?.raceInfo ?? {};
+  // 天候・馬場は確定値である結果を優先し、未取得・空欄なら出馬表の値を使う。
+  // コースは出馬表が空欄の場合（過去に取得した障害レース）に結果の距離で補う
   return {
     startTime: info['発走時刻'] ?? null,
-    course: info['コース'] ?? null,
-    weather: info['天候'] ?? null,
-    trackCondition: info['馬場'] ?? null,
+    course: info['コース'] || resultInfo.distance || null,
+    weather: resultInfo.weather || info['天候'] || null,
+    trackCondition: resultInfo.trackCond || info['馬場'] || null,
     headcount: Array.isArray(horses) ? horses.length : 0,
   };
 }
@@ -285,8 +298,9 @@ export function listRaces(): RaceListItem[] {
       const parsed = parseRaceDirName(dir);
       if (!parsed) continue;
 
-      const shutuba = readJsonIfExists(shutubaPath);
-      const { startTime, course, weather, trackCondition, headcount } = extractRaceInfo(shutuba);
+      const shutuba = readShutuba(shutubaPath);
+      const result = readJsonIfExists(path.join(raceDirPath, 'result.json'));
+      const { startTime, course, weather, trackCondition, headcount } = extractRaceInfo(shutuba, result);
 
       const hasAnalysis = fs.existsSync(path.join(raceDirPath, 'analysis.md'));
       const hasResult = fs.existsSync(path.join(raceDirPath, 'result.json'));
@@ -330,7 +344,7 @@ export function getRaceDetail(date: string, dir: string): RaceDetail | null {
   const parsed = parseRaceDirName(dir);
   if (!parsed) return null;
 
-  const shutuba = readJsonIfExists(shutubaPath);
+  const shutuba = readShutuba(shutubaPath);
   const newspaper = readJsonIfExists(path.join(raceDirPath, 'newspaper.json'));
   const result = readJsonIfExists(path.join(raceDirPath, 'result.json'));
   const analysisMd = readTextIfExists(path.join(raceDirPath, 'analysis.md'));

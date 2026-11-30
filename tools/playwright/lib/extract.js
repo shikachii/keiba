@@ -11,17 +11,23 @@ export function extractShutuba() {
   const raceData2 = document.querySelector('div.RaceData02')?.innerText.trim().replace(/\s+/g, ' ') ?? '';
 
   const timeMatch    = raceData1.match(/(\d{1,2}:\d{2})発走/);
-  const distMatch    = raceData1.match(/(芝|ダ)(\d+)m/);
-  const weatherMatch = raceData1.match(/天候:(\S+?)(?:\s|\/|$)/);
-  const trackMatch   = raceData1.match(/馬場:(\S+?)(?:\s|\/|$)/);
+  const distMatch    = raceData1.match(/(芝|ダ|障)(\d+)m/);
+  // 天候はアイコン、馬場状態は「良/稍/重/不」だけのspanで表示される（旧表記「天候:曇 馬場:良」にも対応）
+  const weatherIcon = document.querySelector('.RaceData01 [class*="Icon_Weather"]');
+  const weather     = weatherIcon?.getAttribute('title') ?? raceData1.match(/天候:(\S+?)(?:\s|\/|$)/)?.[1] ?? '';
+  // 障害は芝・ダートの順に2つ並ぶため、先頭（芝）を採用する
+  const trackSpan   = [...document.querySelectorAll('.RaceData01 span')]
+                        .map(s => s.textContent.trim())
+                        .find(t => /^(良|稍|稍重|重|不|不良)$/.test(t));
+  const trackCond   = trackSpan ?? raceData1.match(/馬場:(\S+?)(?:\s|\/|$)/)?.[1] ?? '';
 
   const raceInfo = {
     レース名:   raceName,
     レース番号: raceNum.replace(/\n.*/s, '').trim(),
     発走時刻:   timeMatch    ? timeMatch[1]              : '',
     コース:     distMatch    ? distMatch[1] + distMatch[2] + 'm' : '',
-    天候:       weatherMatch ? weatherMatch[1]           : '',
-    馬場:       trackMatch   ? trackMatch[1]             : '',
+    天候:       weather,
+    馬場:       trackCond,
     詳細:       raceData2,
   };
 
@@ -49,7 +55,7 @@ export function extractShutuba() {
       オッズ:   g('span[id^="odds-"]'),
       人気:     g('span[id^="ninki-"]'),
     };
-  });
+  }).filter(h => h.馬名); // 末尾に紛れ込む中身が空の行を除く
 
   const data = { レース情報: raceInfo, 出走馬: horses };
 
@@ -69,13 +75,21 @@ export function extractNewspaper() {
   const id = href => (href.match(/horse\/(\d+)/) ?? [])[1] ?? '';
 
   const r1 = txt(document, 'div.RaceData01');
+  // 天候はアイコン、馬場状態は「良/稍/重/不」だけのspanで表示される（旧表記「天候:曇 馬場:良」にも対応）
+  const weatherIcon = document.querySelector('.RaceData01 [class*="Icon_Weather"]');
+  const weather     = weatherIcon?.getAttribute('title') ?? r1.match(/天候:(\S+?)(?:\s|\/|$)/)?.[1] ?? '';
+  // 障害は芝・ダートの順に2つ並ぶため、先頭（芝）を採用する
+  const trackSpan   = [...document.querySelectorAll('.RaceData01 span')]
+                        .map(s => s.textContent.trim())
+                        .find(t => /^(良|稍|稍重|重|不|不良)$/.test(t));
+  const trackCond   = trackSpan ?? r1.match(/馬場:(\S+?)(?:\s|\/|$)/)?.[1] ?? '';
   const raceInfo = {
     レース名:  document.querySelector('h1.RaceName')?.innerText.trim().split('\n')[0].trim() ?? '',
     レース番号: txt(document, 'span.RaceNum').split('\n')[0].trim(),
     発走時刻:  (r1.match(/(\d{1,2}:\d{2})発走/)??[])[1]??'',
-    コース:    ((m) => m ? m[1]+m[2]+'m' : '')(r1.match(/(芝|ダ)(\d+)m/)),
-    天候:      (r1.match(/天候:(\S+?)(?:\s|\/|$)/)??[])[1]??'',
-    馬場:      (r1.match(/馬場:(\S+?)(?:\s|\/|$)/)??[])[1]??'',
+    コース:    ((m) => m ? m[1]+m[2]+'m' : '')(r1.match(/(芝|ダ|障)(\d+)m/)),
+    天候:      weather,
+    馬場:      trackCond,
     詳細:      txt(document, 'div.RaceData02'),
   };
 
@@ -193,9 +207,16 @@ export function extractResult() {
   const distMatch  = raceData1.match(/(芝|ダ|障)(\d+)m/);
   const surfMatch  = raceData1.match(/(芝|ダート|障害)/);
   const timeMatch  = raceData1.match(/(\d+:\d+)発走/);
-  const weatherM   = raceData1.match(/天候:(\S+?)\s/);
-  const trackM     = raceData1.match(/馬場:(\S+)/);
-  const turnM      = raceData1.match(/\(([右左])/);
+  // 天候はアイコン、馬場状態は「良/稍/重/不」だけのspanで表示される（旧表記「天候:曇 馬場:良」にも対応）
+  const weatherIcon = document.querySelector('.RaceData01 [class*="Icon_Weather"]');
+  const weather     = weatherIcon?.getAttribute('title') ?? raceData1.match(/天候:(\S+?)\s/)?.[1] ?? '';
+  // 障害は芝・ダートの順に2つ並ぶため、先頭（芝）を採用する
+  const trackSpan   = [...document.querySelectorAll('.RaceData01 span')]
+                        .map(s => s.textContent.trim())
+                        .find(t => /^(良|稍|稍重|重|不|不良)$/.test(t));
+  const trackCond   = trackSpan ?? raceData1.match(/馬場:(\S+)/)?.[1] ?? '';
+  // 「ダ1600m 左」「芝1600m 右 C」と旧表記「(右 外)」の両方に対応
+  const turnM       = raceData1.match(/\d+m\s*\(?\s*([右左])/);
 
   const raceInfo = {
     raceName,
@@ -204,8 +225,8 @@ export function extractResult() {
     surface  : surfMatch?.[1] ?? '',
     distance : distMatch ? `${distMatch[1]}${distMatch[2]}m` : '',
     turn     : turnM?.[1] ?? '',
-    weather  : weatherM?.[1] ?? '',
-    trackCond: trackM?.[1] ?? '',
+    weather,
+    trackCond,
     category : raceData2,
   };
 
