@@ -145,6 +145,8 @@ for (const row of rows) {
   // 同場・同コース（芝ダ）・同距離での勝ち鞍 / 同コース・同距離（場問わず）での勝ち鞍
   row.sameCourseWins = past.filter(p => p.rank === 1 && p.venue === row.venue && p.surface === row.surface && p.distance === row.distance).length;
   row.sameDistWins = past.filter(p => p.rank === 1 && p.surface === row.surface && p.distance === row.distance).length;
+  // これまでに同じ馬場（芝・ダ・障）を走った回数。データ期間より前の出走は数えられない
+  row.sameSurfaceRuns = past.filter(p => p.surface === row.surface).length;
   past.push(row);
   history.set(row.horseId, past);
 }

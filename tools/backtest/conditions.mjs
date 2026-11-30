@@ -12,6 +12,14 @@
 const midPop = h => h.popularity >= 5 && h.popularity <= 9;
 const hasPrev = h => h.prev_rank !== null && h.prev_rank !== undefined;
 const targetRace = h => h.favoriteOdds >= 3 && h.headcount >= 12;
+const surfaceSwitch = h => hasPrev(h) && h.prev_surface !== h.surface && h.prev_surface !== '障';
+const bigGain = h => h.bodyWeightDiff !== null && h.bodyWeightDiff >= 10;
+const layoff = h => h.daysSincePrev !== null && h.daysSincePrev >= 84;
+// 前走が1秒未満の負け以内で、休み明けでもない
+const noOtherConcern = h => h.prev_marginSec !== null && h.prev_marginSec < 1.0 && !layoff(h);
+// 全出走がデータ期間内に収まる馬（2歳、または2026年の3歳）。初ダート・初芝の判定に使う
+const fullHistory = h => h.age === 2 || (h.age === 3 && h.date >= '20260101');
+const firstOnSurface = h => fullHistory(h) && h.careerRuns >= 1 && h.sameSurfaceRuns === 0;
 
 export const conditions = [
   // --- ベースライン（プロジェクトの狙い方そのもの） ---
@@ -158,6 +166,101 @@ export const conditions = [
     rules: [],
     expect: 'fade',
     where: h => h.daysSincePrev !== null && h.daysSincePrev >= 84,
+  },
+
+  // --- R-07/R-23 の緩和案の検証（2026-12-01） ---
+  {
+    id: 'R-07-t2d',
+    label: '芝→ダート替わり（全人気）',
+    rules: ['R-07', 'R-23'],
+    expect: 'fade',
+    where: h => surfaceSwitch(h) && h.surface === 'ダ',
+  },
+  {
+    id: 'R-07-d2t',
+    label: 'ダート→芝替わり（全人気）',
+    rules: ['R-07', 'R-23'],
+    expect: 'fade',
+    where: h => surfaceSwitch(h) && h.surface === '芝',
+  },
+  {
+    id: 'R-07-first-dirt',
+    label: '初ダート（2歳・2026年の3歳）',
+    rules: ['R-07'],
+    expect: 'fade',
+    where: h => h.surface === 'ダ' && firstOnSurface(h),
+  },
+  {
+    id: 'R-07-first-turf',
+    label: '初芝（2歳・2026年の3歳）',
+    rules: ['R-07'],
+    expect: 'fade',
+    where: h => h.surface === '芝' && firstOnSurface(h),
+  },
+  {
+    id: 'R-07-only',
+    label: '芝⇔ダート替わりのみ（前走1秒未満負け・休み明けでない・+10kg未満）',
+    rules: ['R-07', 'R-23'],
+    expect: 'fade',
+    where: h => surfaceSwitch(h) && noOtherConcern(h) && h.bodyWeightDiff !== null && Math.abs(h.bodyWeightDiff) < 10,
+  },
+  {
+    id: 'R-07-t2d-only',
+    label: '芝→ダート替わりのみ（前走1秒未満負け・休み明けでない・+10kg未満）',
+    rules: ['R-07', 'R-23'],
+    expect: 'fade',
+    where: h => surfaceSwitch(h) && h.surface === 'ダ' && noOtherConcern(h) && h.bodyWeightDiff !== null && Math.abs(h.bodyWeightDiff) < 10,
+  },
+  {
+    id: 'R-07-d2t-only',
+    label: 'ダート→芝替わりのみ（前走1秒未満負け・休み明けでない・+10kg未満）',
+    rules: ['R-07', 'R-23'],
+    expect: 'fade',
+    where: h => surfaceSwitch(h) && h.surface === '芝' && noOtherConcern(h) && h.bodyWeightDiff !== null && Math.abs(h.bodyWeightDiff) < 10,
+  },
+  {
+    id: 'R-07-5to9',
+    label: '芝⇔ダート替わり（5〜9人気）',
+    rules: ['R-07', 'R-23'],
+    expect: 'fade',
+    where: h => midPop(h) && surfaceSwitch(h),
+  },
+
+  // --- R-06 の緩和案の検証（2026-12-01） ---
+  {
+    id: 'R-06-only',
+    label: '馬体重+10kg以上のみ（前走1秒未満負け・休み明けでない・同じ馬場）',
+    rules: ['R-06'],
+    expect: 'fade',
+    where: h => bigGain(h) && noOtherConcern(h) && !surfaceSwitch(h),
+  },
+  {
+    id: 'R-06-1to4',
+    label: '馬体重+10kg以上（1〜4人気）',
+    rules: ['R-06'],
+    expect: 'fade',
+    where: h => bigGain(h) && h.popularity <= 4,
+  },
+  {
+    id: 'R-06-5to9',
+    label: '馬体重+10kg以上（5〜9人気）',
+    rules: ['R-06'],
+    expect: 'fade',
+    where: h => midPop(h) && bigGain(h),
+  },
+  {
+    id: 'R-06-16',
+    label: '馬体重+16kg以上',
+    rules: ['R-06'],
+    expect: 'fade',
+    where: h => h.bodyWeightDiff !== null && h.bodyWeightDiff >= 16,
+  },
+  {
+    id: 'R-06-layoff',
+    label: '馬体重+10kg以上 × 休み明け（中12週以上）',
+    rules: ['R-06'],
+    expect: 'fade',
+    where: h => bigGain(h) && layoff(h),
   },
 
   // --- コース別傾向 ---
