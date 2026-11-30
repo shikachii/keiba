@@ -31,8 +31,13 @@ function HorseDetailContent({ horse }: { horse: NewspaperHorse }) {
       <PastRacesPanel pastRaces={horse.前走データ ?? []} />
       <h4>コース別実績</h4>
       <AchievementsTable achievements={horse.実績} />
-      <h4>調教・厩舎</h4>
-      <TrainingBlock training={horse.調教} comment={horse.厩舎コメント} evaluation={horse.厩舎評価} />
+      {/* 調教・厩舎は過去に取得したデータにのみ含まれる */}
+      {(horse.調教 || horse.厩舎コメント) && (
+        <>
+          <h4>調教・厩舎</h4>
+          <TrainingBlock training={horse.調教} comment={horse.厩舎コメント} evaluation={horse.厩舎評価} />
+        </>
+      )}
     </>
   );
 }

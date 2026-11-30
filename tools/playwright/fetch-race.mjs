@@ -76,7 +76,7 @@ async function cmdNewspaper(raceId) {
       const el = document.querySelector('span[id^="odds-"]');
       return el && el.textContent.trim() !== '---.-';
     }, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(300); // 厩舎コメント等の残り描画待ち
+    await page.waitForTimeout(300); // 残りの描画待ち
     const raw = await page.evaluate(extractNewspaper);
     const { path: relPath, data } = typeof raw === 'string' ? JSON.parse(raw) : raw;
     await saveJson(relPath, data);

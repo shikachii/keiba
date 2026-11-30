@@ -87,31 +87,13 @@ const horses = [...document.querySelectorAll('dl.HorseList')].map(dl => {
     return { 条件: cells[0], 勝: cells[1], 連: cells[2], 複: cells[3], 着外: cells[4] };
   }).filter(Boolean);
 
-  // 調教タイム
-  const trainDd = dl.querySelector('dd.Past5_Stable_Time');
-  const 調教 = trainDd ? {
-    日コース: txt(trainDd, '.TraningData01'),
-    タイム:   [...trainDd.querySelectorAll('ul li')].map(l=>l.innerText.trim()).filter(t=>t!=='-').join(' - '),
-    脚色:     txt(trainDd, '.TrainingLoad'),
-    評価:     txt(trainDd, '.Training_Critic'),
-  } : null;
-
-  // 厩舎コメント（Stable_Comment の対応行から）
-  const cmRow = [...document.querySelectorAll('#All_Comment_Table tbody tr')]
-    .find(tr => tr.querySelector('a')?.getAttribute('href')?.includes(horseId));
-  const markNum = (cmRow?.querySelector('span[class*="Icon_Mark_"]')?.className.match(/Icon_Mark_(\d+)/)??[])[1]??'';
-  const markMap = {'01':'◎','02':'○','03':'▲','04':'△','05':'×'};
-  const 厩舎コメント = cmRow?.querySelector('dd')?.innerText.trim() ?? '';
-  const 厩舎評価    = markMap[markNum] ?? '';
-
+  // 調教・厩舎コメントは無料版だと一部の馬（馬番1〜3）しか表示されず、評価が偏るため取得しない
   return {
     枠番, 馬番, 馬名: horseName, 馬ID: horseId,
     父, 母, 母父, 調教師, 馬主, 脚質ローテ, 馬体重, オッズ, 人気,
     性齢, 騎手, 斤量,
     前走データ: pasts,
     実績: perf,
-    調教: 調教,
-    厩舎コメント, 厩舎評価,
   };
 });
 

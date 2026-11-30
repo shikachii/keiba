@@ -8,6 +8,8 @@ netkeibaからのデータ取得まわりの構成・注意点。`/fetch`スキ�
   - `node fetch-race.mjs shutuba|newspaper|result|all <race_id>`：各データを取得・保存
 - `/fetch <日付> <レース名>` スキル（`.claude/skills/fetch/SKILL.md`）から呼び出す
 
+- 調教・厩舎コメントは取得しない。無料版では一部の馬（馬番1〜3）しか表示されず、予想・評価が偏るため
+
 ## `tools/` 直下 — JSスニペット・Chrome拡張（手動フォールバック用）
 - `shutuba.js`：出馬表→JSON（shutuba.html で実行）
 - `newspaper.js`：競馬新聞→JSON（馬柱描画済み後に実行）
