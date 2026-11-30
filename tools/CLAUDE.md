@@ -17,6 +17,9 @@ netkeibaからのデータ取得まわりの構成・注意点。`/fetch`スキ�
 - `chrome-extension/`：上記3スクリプトをワンクリックで実行できるChrome拡張（要: `python3 tools/server.py` を起動しておく）。Playwright自動取得が失敗した場合の手動バックアップ用
 - `server.py`：Chrome拡張からのデータをkeiba/races/以下に保存するローカルサーバー（ポート3500）
 
+## `tools/evaluation/` — 馬評価の入力データ作成
+- `build-input.mjs <レースディレクトリ>`：`newspaper.json`から人気・オッズ・枠番などを除いた`evaluation_input.json`を作り、直接対決・共通相手を集計する（`/evaluate`で使用）。渡す項目は許可リストで管理しているため、評価に使う項目を増やす場合はスクリプト内の`*_KEYS`に追加する
+
 ## エラー時の対応
 netkeiba側のページ構造変化・タイムアウト・アクセス制限等でPlaywright取得が失敗した場合は、エラー内容をそのままユーザーに伝え、`tools/chrome-extension`（要`python3 tools/server.py`起動）による手動取得へフォールバックする。
 

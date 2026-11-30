@@ -126,6 +126,8 @@
 ## ディレクトリ内の構成
 - `races/<date>/<venue><N>R_<raceName>/newspaper.json`：予想時の競馬新聞データ
 - `races/<date>/<venue><N>R_<raceName>/result.json`：レース結果データ
+- `races/<date>/<venue><N>R_<raceName>/evaluation.md`：馬評価（`/evaluate`。人気・オッズを使わない能力比較）
+- `races/<date>/<venue><N>R_<raceName>/evaluation_input.json`：馬評価の入力データ（`tools/evaluation/build-input.mjs`が生成）
 - `races/<date>/<venue><N>R_<raceName>/analysis.md`：予想内容
 - `races/<date>/<venue><N>R_<raceName>/review.md`：振り返り内容
 - `races/rules_log.md`：ルール適用ログ。同一ルールIDで ❌ が3回以上蓄積した場合、そのルールの見直しを検討する
