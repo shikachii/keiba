@@ -94,6 +94,21 @@ export interface ReviewMeta {
   };
 }
 
+export interface EvaluationHorse {
+  horseNumber: number;
+  horseName: string | null;
+  rank: string | null;
+  confidence: string | null;
+  scores: Record<string, string>;
+}
+
+export interface EvaluationMeta {
+  schema: string;
+  evaluatedAt: string | null;
+  // 総合ランク順（同じランク内では先頭ほど高評価）
+  horses: EvaluationHorse[];
+}
+
 export interface RaceDetail {
   date: string;
   dir: string;
@@ -104,8 +119,10 @@ export interface RaceDetail {
   newspaper: unknown | null;
   shutuba: unknown | null;
   result: unknown | null;
+  evaluationMd: string | null;
   analysisMd: string | null;
   reviewMd: string | null;
+  evaluationMeta: EvaluationMeta | null;
   analysisMeta: AnalysisMeta | null;
   reviewMeta: ReviewMeta | null;
   weightRefreshedAt: string | null;
@@ -180,6 +197,26 @@ export function parseAnalysisMeta(analysisMd: string | null): AnalysisMeta | nul
           unitYen: b?.unitYen ?? null,
         }))
       : [],
+  };
+}
+
+function parseEvaluationMeta(evaluationMd: string | null): EvaluationMeta | null {
+  if (!evaluationMd) return null;
+  const d = parseFrontmatter(evaluationMd);
+  if (!d || d.schema !== 'evaluation/v1' || !Array.isArray(d.horses)) return null;
+
+  return {
+    schema: d.schema,
+    evaluatedAt: d.evaluatedAt ?? null,
+    horses: d.horses
+      .filter((h: any) => h?.horseNumber != null)
+      .map((h: any) => ({
+        horseNumber: Number(h.horseNumber),
+        horseName: h.horseName ?? null,
+        rank: h.rank ?? null,
+        confidence: h.confidence ?? null,
+        scores: Object.fromEntries(Object.entries(h.scores ?? {}).map(([id, v]) => [id, String(v)])),
+      })),
   };
 }
 
@@ -347,6 +384,7 @@ export function getRaceDetail(date: string, dir: string): RaceDetail | null {
   const shutuba = readShutuba(shutubaPath);
   const newspaper = readJsonIfExists(path.join(raceDirPath, 'newspaper.json'));
   const result = readJsonIfExists(path.join(raceDirPath, 'result.json'));
+  const evaluationMd = readTextIfExists(path.join(raceDirPath, 'evaluation.md'));
   const analysisMd = readTextIfExists(path.join(raceDirPath, 'analysis.md'));
   const reviewMd = readTextIfExists(path.join(raceDirPath, 'review.md'));
 
@@ -360,8 +398,10 @@ export function getRaceDetail(date: string, dir: string): RaceDetail | null {
     newspaper,
     shutuba,
     result,
+    evaluationMd: evaluationMd !== null ? stripFrontmatter(evaluationMd) : null,
     analysisMd: analysisMd !== null ? stripFrontmatter(analysisMd) : null,
     reviewMd: reviewMd !== null ? stripFrontmatter(reviewMd) : null,
+    evaluationMeta: parseEvaluationMeta(evaluationMd),
     analysisMeta: parseAnalysisMeta(analysisMd),
     reviewMeta: parseReviewMeta(reviewMd),
     weightRefreshedAt: getWeightRefreshedAt(raceDirPath),

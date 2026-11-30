@@ -13,6 +13,7 @@ import { PayoutTable } from '../components/PayoutTable.tsx';
 import { MarkdownView } from '../components/MarkdownView.tsx';
 import { MarksSummary } from '../components/MarksSummary.tsx';
 import { BetsSummary } from '../components/BetsSummary.tsx';
+import { EvaluationView } from '../components/EvaluationView.tsx';
 
 export function RaceDetailPage() {
   const { date, dir } = useParams<{ date: string; dir: string }>();
@@ -52,6 +53,19 @@ export function RaceDetailPage() {
           <h4>払戻</h4>
           <PayoutTable payouts={data.result.payouts} />
         </div>
+      ) : null,
+    },
+    {
+      key: 'evaluation',
+      label: '馬評価',
+      disabled: !data.evaluationMd,
+      disabledReason: '馬評価がまだ作成されていません',
+      content: data.evaluationMd ? (
+        <EvaluationView
+          content={data.evaluationMd}
+          meta={data.evaluationMeta}
+          wakuByHorseNumber={wakuByHorseNumber}
+        />
       ) : null,
     },
     {

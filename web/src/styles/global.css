@@ -922,3 +922,102 @@ tbody tr:nth-child(even) {
     min-width: 9em;
   }
 }
+
+/* 馬評価タブ */
+.evaluation-matrix {
+  width: auto;
+}
+
+.evaluation-matrix th,
+.evaluation-matrix td {
+  padding: 3px 6px;
+  text-align: center;
+}
+
+.evaluation-matrix .eval-name {
+  text-align: left;
+}
+
+.evaluation-matrix .eval-rank {
+  font-weight: 700;
+}
+
+.evaluation-matrix .eval-group-start {
+  border-left: 3px solid var(--muted);
+}
+
+.eval-score-best {
+  background: color-mix(in srgb, var(--mark-honmei) 30%, transparent);
+  font-weight: 700;
+}
+
+.eval-score-good {
+  color: var(--fg);
+}
+
+.eval-score-concern {
+  background: color-mix(in srgb, var(--mark-taikou) 18%, transparent);
+}
+
+.eval-score-weak {
+  background: color-mix(in srgb, var(--mark-taikou) 42%, transparent);
+  font-weight: 700;
+}
+
+.eval-score-unknown {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.eval-legend {
+  margin: 6px 0 16px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* 事実・解釈などの長文セルは折り返す */
+.evaluation-view .markdown-view td {
+  white-space: normal;
+  vertical-align: top;
+  min-width: 4em;
+}
+
+.evaluation-view .markdown-view th {
+  white-space: nowrap;
+}
+
+.eval-horse {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 0 0 8px;
+  padding: 0 12px;
+}
+
+.eval-horse summary {
+  padding: 8px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 横スクロールしても馬名が分かるように固定する */
+.evaluation-matrix .eval-name {
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+}
+
+.evaluation-matrix thead .eval-name {
+  background: var(--header-bg);
+  z-index: 1;
+}
+
+.evaluation-matrix tbody tr:nth-child(even) .eval-name {
+  background: var(--row-alt);
+}
+
+/* 列の多い総合評価・直接対決の表は、狭い画面では潰さず横スクロールさせる */
+@media (max-width: 640px) {
+  .evaluation-view > .markdown-view table {
+    min-width: 720px;
+  }
+}

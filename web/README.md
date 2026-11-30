@@ -1,6 +1,6 @@
 # races/ Webビューア
 
-`races/` 配下の出馬表・結果・予想(analysis.md)・振り返り(review.md)・ルール適用ログをブラウザで閲覧するための読み取り専用ツール。
+`races/` 配下の出馬表・結果・馬評価(evaluation.md)・予想(analysis.md)・振り返り(review.md)・ルール適用ログをブラウザで閲覧するための読み取り専用ツール。
 
 ## ローカル起動方法
 

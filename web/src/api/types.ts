@@ -208,6 +208,20 @@ export interface ReviewMeta {
   };
 }
 
+export interface EvaluationHorse {
+  horseNumber: number;
+  horseName: string | null;
+  rank: string | null;
+  confidence: string | null;
+  scores: Record<string, string>;
+}
+
+export interface EvaluationMeta {
+  schema: string;
+  evaluatedAt: string | null;
+  horses: EvaluationHorse[];
+}
+
 export interface RaceDetail {
   date: string;
   dir: string;
@@ -218,8 +232,10 @@ export interface RaceDetail {
   newspaper: NewspaperData | null;
   shutuba: NewspaperData | null;
   result: ResultData | null;
+  evaluationMd: string | null;
   analysisMd: string | null;
   reviewMd: string | null;
+  evaluationMeta: EvaluationMeta | null;
   analysisMeta: AnalysisMeta | null;
   reviewMeta: ReviewMeta | null;
   weightRefreshedAt: string | null;
